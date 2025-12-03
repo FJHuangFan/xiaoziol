@@ -1,0 +1,45 @@
+{
+  "name": "ai-novel-writer",
+  "version": "1.0.0",
+  "description": "AI智能小说",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "chcp 65001 && electron .",
+    "build": "node build-obfuscate.js"
+  },
+  "keywords": ["electron", "ai", "novel", "writer"],
+  "author": "凡哥",
+  "company": "福州高长网络",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.1.0",
+    "electron-builder": "^24.9.1",
+    "javascript-obfuscator": "^4.1.0"
+  },
+  "dependencies": {
+    "axios": "^1.6.2"
+  },
+  "build": {
+    "appId": "com.gaochang.ai-novel-writer",
+    "productName": "AI小说生成器",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "!src/**/*.js.bak"
+    ],
+    "asar": false,
+    "win": {
+      "target": ["nsis"],
+      "icon": "src/logo.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
+

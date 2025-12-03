@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI小说生成器</title>
+    <link rel="stylesheet" href="../styles/main.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 自定义标题栏 -->
+        <div class="titlebar">
+            <div class="titlebar-title">
+                <span>🎭 AI小说生成器</span>
+                <span class="titlebar-version" id="app-version">v1.0.0</span>
+            </div>
+            <div class="titlebar-controls">
+                <button class="titlebar-btn" id="btn-minimize">
+                    <svg><use href="../assets/icons/menu-icons.svg#icon-minimize"></use></svg>
+                </button>
+                <button class="titlebar-btn" id="btn-maximize">
+                    <svg><use href="../assets/icons/menu-icons.svg#icon-maximize"></use></svg>
+                </button>
+                <button class="titlebar-btn close" id="btn-close">
+                    <svg><use href="../assets/icons/menu-icons.svg#icon-close"></use></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- 侧边栏菜单 -->
+            <div class="sidebar">
+                <div class="menu-item active" data-page="prompt">
+                    <svg><use href="../assets/icons/menu-icons.svg#icon-prompt"></use></svg>
+                    <span>提示词管理</span>
+                </div>
+                <div class="menu-item" data-page="settings">
+                    <svg><use href="../assets/icons/menu-icons.svg#icon-settings"></use></svg>
+                    <span>设定管理</span>
+                </div>
+                <div class="menu-item" data-page="generate">
+                    <svg><use href="../assets/icons/menu-icons.svg#icon-generate"></use></svg>
+                    <span>小说生成</span>
+                </div>
+                <div class="menu-item" data-page="llm">
+                    <svg><use href="../assets/icons/menu-icons.svg#icon-llm"></use></svg>
+                    <span>LLM配置</span>
+                </div>
+                <div class="menu-item" data-page="about">
+                    <svg><use href="../assets/icons/menu-icons.svg#icon-about"></use></svg>
+                    <span>关于</span>
+                </div>
+            </div>
+
+            <!-- 内容区 -->
+            <div class="content-area">
+                <!-- 提示词管理页面 -->
+                <div class="page active" id="page-prompt">
+                    <div class="card">
+                        <h2 class="card-title">
+                            <svg><use href="../assets/icons/menu-icons.svg#icon-prompt"></use></svg>
+                            提示词管理
+                        </h2>
+                        
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label class="form-label">小说分类</label>
+                                <select class="form-select" id="prompt-category-select">
+                                    <option value="">选择分类...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">项目名称</label>
+                                <select class="form-select" id="prompt-novel-select">
+                                    <option value="">默认提示词</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid-2">
+                            <button class="btn btn-primary" id="btn-load-prompts">📂 加载提示词</button>
+                            <button class="btn btn-secondary" id="btn-save-prompts">💾 保存提示词</button>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 25px;">
+                            <label class="form-label">👤 作者角色定义</label>
+                            <textarea class="form-textarea" id="prompt-writer-role" placeholder="定义AI的身份、专业能力、写作风格..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">📜 创作规则</label>
+                            <textarea class="form-textarea" id="prompt-writing-rules" placeholder="定义执行规则、约束条件、输出格式..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 小说生成页面 -->
+                <div class="page" id="page-generate">
+                    <!-- 大纲生成卡片 -->
+                    <div class="card" style="margin-bottom: 20px;">
+                        <h2 class="card-title">
+                            <svg><use href="../assets/icons/menu-icons.svg#icon-prompt"></use></svg>
+                            章节大纲生成
+                        </h2>
+
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label class="form-label">小说名称</label>
+                                <select class="form-select" id="outline-novel-select">
+                                    <option value="">选择小说...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">生成大纲数量</label>
+                                <input type="number" class="form-input" id="outline-chapter-count" value="1" min="1" max="1">
+                                <p style="color: #666; font-size: 12px; margin-top: 5px;">⚠️ 由于Token限制，一次只能生成一章</p>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">当前已有大纲</label>
+                            <input type="text" class="form-input" id="outline-current-count" value="0" readonly style="background: #f5f5f5;">
+                            <p style="color: #666; font-size: 12px; margin-top: 5px;">💡 系统将自动从下一章开始生成，已有大纲会自动跳过</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">故事创意/主题（描述你想写的故事）</label>
+                            <textarea class="form-textarea" id="outline-story-idea" rows="4" placeholder="例如：一个现代程序员穿越到修仙世界，利用编程思维修炼功法，最终成为一代宗师的故事..."></textarea>
+                        </div>
+
+                        <div class="grid-2">
+                            <button class="btn btn-primary" id="btn-generate-outline">
+                                <svg style="width: 16px; height: 16px; margin-right: 5px;"><use href="../assets/icons/menu-icons.svg#icon-generate"></use></svg>
+                                开始生成大纲
+                            </button>
+                            <button class="btn btn-primary" id="btn-refresh-outline-list">
+                                <svg style="width: 16px; height: 16px; margin-right: 5px;"><use href="../assets/icons/menu-icons.svg#icon-settings"></use></svg>
+                                查看大纲列表
+                            </button>
+                        </div>
+
+                        <div id="outline-progress-container" style="display: none; margin-top: 15px;">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="outline-progress-bar"></div>
+                            </div>
+                            <div class="progress-text" id="outline-progress-text">准备中...</div>
+                        </div>
+
+                        <!-- 大纲列表显示区域 -->
+                        <div id="outline-list-container" style="display: none; margin-top: 20px;">
+                            <div style="display: flex; gap: 20px;">
+                                <!-- 左侧：大纲文件列表 -->
+                                <div style="flex: 0 0 200px; background: #f7fafc; border-radius: 8px; padding: 15px; max-height: 400px; overflow-y: auto;">
+                                    <h4 style="font-size: 14px; font-weight: 600; color: #2d3748; margin-bottom: 10px;">大纲文件列表</h4>
+                                    <div id="outline-files-list"></div>
+                                </div>
+                                <!-- 右侧：大纲内容显示 -->
+                                <div style="flex: 1; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; max-height: 400px; overflow-y: auto;">
+                                    <h4 style="font-size: 14px; font-weight: 600; color: #2d3748; margin-bottom: 10px;" id="outline-content-title">选择一个大纲文件查看内容</h4>
+                                    <div id="outline-content-display" style="white-space: pre-wrap; line-height: 1.8; color: #4a5568;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- 小说生成卡片 -->
+                    <div class="card">
+                        <h2 class="card-title">
+                            <svg><use href="../assets/icons/menu-icons.svg#icon-generate"></use></svg>
+                            小说生成
+                        </h2>
+
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label class="form-label">小说名称</label>
+                                <select class="form-select" id="gen-novel-select">
+                                    <option value="">选择小说...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">生成章节数</label>
+                                <input type="number" class="form-input" id="gen-chapter-count" value="1" min="1" max="1">
+                                <p style="color: #666; font-size: 12px; margin-top: 5px;">⚠️ 由于Token限制，一次只能生成一章</p>
+                            </div>
+                        </div>
+
+                        <div class="grid-3">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <input type="checkbox" id="gen-use-state" checked> 使用角色状态
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <input type="checkbox" id="gen-use-world" checked> 使用世界设定
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <input type="checkbox" id="gen-use-previous" checked> 读取前面章节
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">读取章节数量</label>
+                                <input type="number" class="form-input" id="gen-previous-count" value="1" min="1" max="5">
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 20px; padding: 15px; background: #f7fafc; border-radius: 8px; border: 2px solid #e2e8f0;">
+                            <label class="form-label" style="margin-bottom: 10px; font-weight: 600;">🤖 状态更新模式</label>
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <label style="display: flex; align-items: center; cursor: pointer; padding: 8px; border-radius: 6px; transition: background 0.2s;" onmouseover="this.style.background='#edf2f7'" onmouseout="this.style.background='transparent'">
+                                    <input type="radio" name="state-update-mode" value="auto" style="margin-right: 10px;">
+                                    <div>
+                                        <strong>全自动</strong> - 生成章节后自动更新状态，无需确认
+                                    </div>
+                                </label>
+                                <label style="display: flex; align-items: center; cursor: pointer; padding: 8px; border-radius: 6px; transition: background 0.2s;" onmouseover="this.style.background='#edf2f7'" onmouseout="this.style.background='transparent'">
+                                    <input type="radio" name="state-update-mode" value="semi-auto" checked style="margin-right: 10px;">
+                                    <div>
+                                        <strong>半自动</strong> - 生成章节后弹窗确认，可编辑后保存（推荐）
+                                    </div>
+                                </label>
+                                <label style="display: flex; align-items: center; cursor: pointer; padding: 8px; border-radius: 6px; transition: background 0.2s;" onmouseover="this.style.background='#edf2f7'" onmouseout="this.style.background='transparent'">
+                                    <input type="radio" name="state-update-mode" value="manual" style="margin-right: 10px;">
+                                    <div>
+                                        <strong>手动</strong> - 不自动更新，需手动在设定管理中更新
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <button class="btn btn-primary" id="btn-detect-progress">📊 检测进度</button>
+                            <span id="progress-info" style="margin-left: 15px; color: #666;"></span>
+                        </div>
+
+                        <div class="progress-container" style="display: none;" id="gen-progress-container">
+                            <div class="progress-bar" id="gen-progress-bar"></div>
+                        </div>
+                        <div id="gen-progress-text" style="text-align: center; margin: 10px 0; font-weight: 600;"></div>
+
+                        <div class="grid-2">
+                            <button class="btn btn-primary" id="btn-start-generate">🚀 开始生成</button>
+                            <button class="btn btn-danger" id="btn-stop-generate" disabled>⏹️ 停止生成</button>
+                        </div>
+
+                        <div class="log-container" id="gen-log" style="margin-top: 20px;"></div>
+                    </div>
+                </div>
+
+                <!-- 设定管理页面 -->
+                <div class="page" id="page-settings">
+                    <div class="card">
+                        <h2 class="card-title">
+                            <svg><use href="../assets/icons/menu-icons.svg#icon-settings"></use></svg>
+                            设定管理
+                        </h2>
+                        <p style="color: #666; margin-bottom: 20px;">管理小说的角色状态和世界设定文件</p>
+                        
+                        <div class="form-group">
+                            <label class="form-label">小说名称</label>
+                            <select class="form-select" id="settings-novel-select">
+                                <option value="">默认设定</option>
+                            </select>
+                        </div>
+
+                        <div class="info-box" style="background: #e3f2fd; padding: 12px; border-radius: 8px; margin-bottom: 15px;">
+                            <p style="margin: 0; color: #1976d2; font-size: 14px;">
+                                📌 当前分类：<span id="current-category-display">未选择</span>
+                            </p>
+                        </div>
+
+                        <button class="btn btn-secondary" id="btn-load-settings">🔄 刷新设定</button>
+                        <p style="color: #666; font-size: 13px; margin-top: 10px;">💡 选择项目后会自动加载设定，点击刷新可重新加载最新数据</p>
+
+                        <div class="form-group" style="margin-top: 25px;">
+                            <label class="form-label">🤖 AI状态建议</label>
+                            <div class="grid-2" style="margin-bottom: 15px;">
+                                <input type="number" class="form-input" id="suggest-chapter-index" placeholder="章节编号" min="1" />
+                                <button class="btn btn-secondary" id="btn-generate-suggestion">✨ 生成状态建议</button>
+                            </div>
+                        </div>
+
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label class="form-label">👤 角色状态</label>
+                                <textarea class="form-textarea" id="settings-character" placeholder="角色状态JSON..."></textarea>
+                                <button class="btn btn-primary" id="btn-save-character" style="margin-top: 10px;">💾 保存角色状态</button>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">🌍 世界设定</label>
+                                <textarea class="form-textarea" id="settings-world" placeholder="世界设定JSON..."></textarea>
+                                <button class="btn btn-primary" id="btn-save-world" style="margin-top: 10px;">💾 保存世界设定</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LLM配置页面 -->
+                <div class="page" id="page-llm">
+                    <div class="card">
+                        <h2 class="card-title">
+                            <svg><use href="../assets/icons/menu-icons.svg#icon-llm"></use></svg>
+                            LLM配置
+                        </h2>
+
+                        <div class="form-group">
+                            <label class="form-label">当前提供商</label>
+                            <select class="form-select" id="llm-provider">
+                                <option value="">选择LLM提供商...</option>
+                            </select>
+                        </div>
+
+                        <div id="llm-config-form"></div>
+
+                        <button class="btn btn-primary" id="btn-save-llm">💾 保存配置</button>
+                        <button class="btn btn-secondary" id="btn-test-llm">🧪 测试连接</button>
+                    </div>
+                </div>
+
+                <!-- 关于页面 -->
+                <div class="page" id="page-about">
+                    <div class="card">
+                        <h2 class="card-title">
+                            <svg><use href="../assets/icons/menu-icons.svg#icon-about"></use></svg>
+                            关于
+                        </h2>
+                        <div style="text-align: center; padding: 40px 20px;">
+                            <img src="../logo.png" alt="Logo" style="width: 120px; height: 120px; margin-bottom: 20px;">
+                            <h1 style="font-size: 32px; color: #667eea; margin-bottom: 10px;">AI小说生成器</h1>
+                            <p style="font-size: 16px; color: #666; margin-bottom: 30px;">智能创作，无限可能</p>
+                            <div style="background: #f7fafc; padding: 20px; border-radius: 10px; text-align: left; max-width: 500px; margin: 0 auto;">
+                                <p style="margin: 10px 0;"><strong>版本：</strong><span id="about-version">1.0.0</span></p>
+                                <p style="margin: 10px 0;"><strong>开发者：</strong>凡哥</p>
+                                <p style="margin: 10px 0;"><strong>公司：</strong>福州高长网络</p>
+                                <p style="margin: 10px 0;"><strong>构建日期：</strong><span id="about-build-date">2025-01-01</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../components/app-init.js"></script>
+    <script src="../components/modal.js"></script>
+    <script src="../components/window-controls.js"></script>
+    <script src="../components/menu-handler.js"></script>
+    <script src="../components/prompt-handler.js"></script>
+    <script src="../components/outline-handler.js"></script>
+    <script src="../components/generate-handler.js"></script>
+    <script src="../components/settings-handler.js"></script>
+    <script src="../components/llm-handler.js"></script>
+    <script src="../components/about-handler.js"></script>
+</body>
+</html>
+
